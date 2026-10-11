@@ -1,0 +1,28 @@
+# Cloudflare Workers deployment for school-os-admin (super-admin portal)
+# Deploy with: npx wrangler deploy
+# Preview:     npx wrangler dev
+
+name = "school-os-admin"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+main = ".open-next/worker.js"
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+# ─── Environment variables ────────────────────────────────────────────────────
+[vars]
+NEXT_PUBLIC_API_URL      = "https://api.school-os.example.com"
+NEXT_PUBLIC_PORTAL_URL   = "https://portal.school-os.example.com"
+NEXT_PUBLIC_APP_ENV       = "production"
+
+# ─── Staging environment ──────────────────────────────────────────────────────
+[env.staging]
+name = "school-os-admin-staging"
+
+[env.staging.vars]
+NEXT_PUBLIC_API_URL      = "https://api-staging.school-os.example.com"
+NEXT_PUBLIC_PORTAL_URL   = "https://portal-staging.school-os.example.com"
+NEXT_PUBLIC_APP_ENV       = "staging"

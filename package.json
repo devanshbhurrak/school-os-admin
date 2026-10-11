@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:worker": "opennextjs-cloudflare build",
+    "deploy": "opennextjs-cloudflare build && wrangler deploy",
+    "deploy:staging": "opennextjs-cloudflare build && wrangler deploy --env staging",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run"
@@ -31,6 +34,8 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1",
+    "wrangler": "^3",
     "@tailwindcss/postcss": "^4",
     "@tanstack/react-table": "^9.1.2",
     "@testing-library/dom": "^10.4.2",
