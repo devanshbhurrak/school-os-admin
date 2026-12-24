@@ -40,14 +40,12 @@ import { ErrorState } from "@/components/patterns/error-state";
 import { ConfirmDialog } from "@/components/patterns/confirm-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PermissionGate } from "@/components/ui/permission-gate";
+import {
+  buildAcademicYearCreatePayload,
+  buildAcademicYearUpdatePayload,
+} from "./year-payload";
 
 const TERM_STATUS_OPTIONS = [
-  { value: "ACTIVE", label: "Active" },
-  { value: "CLOSED", label: "Closed" },
-];
-
-const YEAR_STATUS_OPTIONS = [
-  { value: "DRAFT", label: "Draft" },
   { value: "ACTIVE", label: "Active" },
   { value: "CLOSED", label: "Closed" },
 ];
@@ -88,8 +86,13 @@ export function YearDetailPage({ yearId }: { yearId: string }) {
     [],
   );
 
-  const canCreateTerm = hasPermission(PERMISSIONS.academicTerm.create);
-  const canEditYear = hasPermission(PERMISSIONS.academicYear.update);
+  const yearStatus = yearQuery.data?.status;
+  const yearEditable = yearStatus === "PLANNED" || yearStatus === "ACTIVE";
+  const canCreateTerm =
+    hasPermission(PERMISSIONS.academicTerm.create) && yearEditable;
+  const canEditYear =
+    hasPermission(PERMISSIONS.academicYear.update) && yearEditable;
+  const yearReadOnly = yearStatus === "ARCHIVED";
 
   function invalidateTerms() {
     void queryClient.invalidateQueries({
@@ -158,7 +161,7 @@ export function YearDetailPage({ yearId }: { yearId: string }) {
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-semibold tracking-tight">{year.name}</h1>
-                {year.is_current ? <Badge>Current</Badge> : null}
+                {year.status === "ACTIVE" ? <Badge>Current</Badge> : null}
                 <StatusBadge status={year.status} />
               </div>
               <p className="text-sm text-muted-foreground">
@@ -167,24 +170,28 @@ export function YearDetailPage({ yearId }: { yearId: string }) {
               </p>
             </div>
           </div>
-          <PermissionGate permission={PERMISSIONS.academicYear.update}>
+          {canEditYear ? (
             <Button variant="outline" onClick={() => setYearEditOpen(true)} className="sm:ml-auto">
               <Pencil className="size-4" />
               Edit year
             </Button>
-          </PermissionGate>
+          ) : null}
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <CardTitle className="text-base">Terms</CardTitle>
-          <PermissionGate permission={PERMISSIONS.academicTerm.create}>
-            <Button size="sm" variant="outline" onClick={() => setTermDialog({ open: true, record: null })}>
-              <Plus className="size-4" />
-              Add term
-            </Button>
-          </PermissionGate>
+          {!yearReadOnly ? (
+            <PermissionGate permission={PERMISSIONS.academicTerm.create}>
+              {canCreateTerm ? (
+                <Button size="sm" variant="outline" onClick={() => setTermDialog({ open: true, record: null })}>
+                  <Plus className="size-4" />
+                  Add term
+                </Button>
+              ) : null}
+            </PermissionGate>
+          ) : null}
         </CardHeader>
         <CardContent>
           {termsQuery.isPending ? (
@@ -205,27 +212,31 @@ export function YearDetailPage({ yearId }: { yearId: string }) {
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <StatusBadge status={term.status} />
-                    <PermissionGate permission={PERMISSIONS.academicTerm.update}>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Edit term"
-                        onClick={() => setTermDialog({ open: true, record: term })}
-                      >
-                        <Pencil className="size-4" />
-                      </Button>
-                    </PermissionGate>
-                    <PermissionGate permission={PERMISSIONS.academicTerm.delete}>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Delete term"
-                        className="text-destructive hover:text-destructive"
-                        onClick={() => setDeleting(term)}
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </PermissionGate>
+                    {!yearReadOnly ? (
+                      <PermissionGate permission={PERMISSIONS.academicTerm.update}>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Edit term"
+                          onClick={() => setTermDialog({ open: true, record: term })}
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                      </PermissionGate>
+                    ) : null}
+                    {!yearReadOnly ? (
+                      <PermissionGate permission={PERMISSIONS.academicTerm.delete}>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Delete term"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => setDeleting(term)}
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </PermissionGate>
+                    ) : null}
                   </div>
                 </li>
               ))}
@@ -257,32 +268,30 @@ export function YearDetailPage({ yearId }: { yearId: string }) {
             { name: "code", label: "Code", type: "text", required: true, placeholder: "2026-27", createOnly: true },
             { name: "start_date", label: "Start date", type: "date", required: true },
             { name: "end_date", label: "End date", type: "date", required: true },
-            { name: "status", label: "Status", type: "select", options: YEAR_STATUS_OPTIONS },
-            { name: "is_current", label: "Current year", type: "switch", help: "Mark as the active school year." },
           ]}
           toFormValues={(record) => ({
             name: record.name,
             code: record.code,
             start_date: record.start_date,
             end_date: record.end_date,
-            status: record.status,
-            is_current: record.is_current,
           })}
           toCreatePayload={(values) => ({
-            name: values.name as string,
-            code: values.code as string,
-            start_date: values.start_date as string,
-            end_date: values.end_date as string,
-            status: optionalString(values.status) ?? undefined,
-            is_current: values.is_current === true,
+            ...buildAcademicYearCreatePayload({
+              name: values.name as string,
+              code: values.code as string,
+              start_date: values.start_date as string,
+              end_date: values.end_date as string,
+            }),
           })}
           toUpdatePayload={(values, record) => ({
-            name: values.name as string,
-            start_date: values.start_date as string,
-            end_date: values.end_date as string,
-            status: optionalString(values.status) ?? undefined,
-            is_current: values.is_current === true,
-            version: record.version,
+            ...buildAcademicYearUpdatePayload(
+              {
+                name: values.name as string,
+                start_date: values.start_date as string,
+                end_date: values.end_date as string,
+              },
+              record,
+            ),
           })}
           onCreate={(payload) => createAcademicYear(payload as unknown as AcademicYearCreate)}
           onUpdate={(id, payload) => updateAcademicYear(id, payload as unknown as AcademicYearUpdate)}

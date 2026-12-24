@@ -59,12 +59,15 @@ import { EntityListPage, type EntityListConfig } from "./entity-list-page";
 import { type FieldConfig, optionalString, optionalNumber } from "./record-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Badge } from "@/components/ui/badge";
+import {
+  buildAcademicYearCreatePayload,
+  buildAcademicYearUpdatePayload,
+} from "./year-payload";
 
 function statusOptions(labels: Record<string, string>): { value: string; label: string }[] {
   return Object.entries(labels).map(([value, label]) => ({ value, label }));
 }
 
-const YEAR_STATUS_OPTIONS = statusOptions({ DRAFT: "Draft", ACTIVE: "Active", CLOSED: "Closed" });
 const TERM_STATUS_OPTIONS = statusOptions({ ACTIVE: "Active", CLOSED: "Closed" });
 const CLASS_STATUS_OPTIONS = statusOptions({ ACTIVE: "Active", ARCHIVED: "Archived" });
 const SUBJECT_STATUS_OPTIONS = CLASS_STATUS_OPTIONS;
@@ -84,7 +87,7 @@ function yearColumns(activeYearId?: string): ColumnDef<DataTableFeatures, Academ
           >
             {row.original.name}
           </Link>
-          {row.original.is_current ? <Badge>Current</Badge> : null}
+          {row.original.status === "ACTIVE" ? <Badge>Current</Badge> : null}
           {activeYearId === row.original.id ? (
             <Badge variant="outline">Selected</Badge>
           ) : null}
@@ -136,7 +139,7 @@ export function YearsPage() {
         <div className="min-w-0">
           <p className="flex items-center gap-2 truncate font-medium">
             {year.name}
-            {year.is_current ? <Badge>Current</Badge> : null}
+            {year.status === "ACTIVE" ? <Badge>Current</Badge> : null}
           </p>
           <p className="truncate text-sm text-muted-foreground">
             {formatDate(year.start_date)} – {formatDate(year.end_date)}
@@ -146,45 +149,40 @@ export function YearsPage() {
       </Link>
     ),
     rowHref: (year) => `/academics/years/${year.id}`,
+    canEdit: (year) => year.status === "PLANNED" || year.status === "ACTIVE",
+    canDelete: (year) => year.status === "PLANNED",
     dialog: {
       title: "Academic year",
-      description: "A school year with start and end dates.",
+      description: "A planned school year. Activate it from the year page.",
       fields: [
         { name: "name", label: "Name", type: "text", required: true, placeholder: "2026–27" },
         { name: "code", label: "Code", type: "text", required: true, placeholder: "2026-27", createOnly: true },
         { name: "start_date", label: "Start date", type: "date", required: true },
         { name: "end_date", label: "End date", type: "date", required: true },
-        {
-          name: "status",
-          label: "Status",
-          type: "select",
-          options: YEAR_STATUS_OPTIONS,
-        },
-        { name: "is_current", label: "Current year", type: "switch", help: "Mark as the active school year." },
       ],
       toFormValues: (year) => ({
         name: year.name,
         code: year.code,
         start_date: year.start_date,
         end_date: year.end_date,
-        status: year.status,
-        is_current: year.is_current,
       }),
       toCreatePayload: (values) => ({
-        name: values.name as string,
-        code: values.code as string,
-        start_date: values.start_date as string,
-        end_date: values.end_date as string,
-        status: optionalString(values.status) ?? undefined,
-        is_current: values.is_current === true,
+        ...buildAcademicYearCreatePayload({
+          name: values.name as string,
+          code: values.code as string,
+          start_date: values.start_date as string,
+          end_date: values.end_date as string,
+        }),
       }),
       toUpdatePayload: (values, year) => ({
-        name: values.name as string,
-        start_date: values.start_date as string,
-        end_date: values.end_date as string,
-        status: optionalString(values.status) ?? undefined,
-        is_current: values.is_current === true,
-        version: year.version,
+        ...buildAcademicYearUpdatePayload(
+          {
+            name: values.name as string,
+            start_date: values.start_date as string,
+            end_date: values.end_date as string,
+          },
+          year,
+        ),
       }),
       onCreate: (payload) => createAcademicYear(payload as unknown as AcademicYearCreate),
       onUpdate: (id, payload) => updateAcademicYear(id, payload as unknown as AcademicYearUpdate),

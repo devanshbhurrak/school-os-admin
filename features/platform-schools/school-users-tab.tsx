@@ -34,12 +34,13 @@ export function SchoolUsersTab({ schoolId }: { schoolId: string }) {
   const users = (usersQuery.data?.items ?? []).filter((u: User) => userIds.includes(u.id));
   const isUsersMissing = userIds.length > 0 && (usersQuery.data?.has_more ?? false) && users.length < userIds.length;
 
+  const orgId = schoolQuery.data?.organization_id;
   const rolesQuery = useQuery({
-    queryKey: platformKeys.roles({ limit: 100 }),
-    queryFn: () => listRoles({ limit: 100 }),
+    queryKey: [...platformKeys.roles({ limit: 100 }), "org", orgId],
+    queryFn: () => listRoles({ limit: 100, organization_id: orgId }),
+    enabled: !!orgId,
   });
 
-  const orgId = schoolQuery.data?.organization_id;
   const schoolRoles = (rolesQuery.data?.items ?? []).filter(
     (r: Role) => r.is_system || (orgId && r.organization_id === orgId),
   );

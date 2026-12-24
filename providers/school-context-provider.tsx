@@ -150,7 +150,7 @@ export function SchoolContextProvider({
         const persisted =
           activeYearKey && window.localStorage.getItem(activeYearKey);
         if (persisted && years.some((y) => y.id === persisted)) return persisted;
-        return years.find((y) => y.is_current)?.id ?? years[0].id;
+        return years.find((y) => y.status === "ACTIVE")?.id ?? years[0].id;
       });
     });
   }, [years, activeYearKey]);

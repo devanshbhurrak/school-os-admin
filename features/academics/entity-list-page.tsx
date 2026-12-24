@@ -51,6 +51,9 @@ export interface EntityListConfig<T extends { id: string }> {
     fetchRecord?: (id: string) => Promise<T>;
   };
   onDelete: (record: T) => Promise<void>;
+  /** Optional per-record eligibility checks for edit/delete actions. */
+  canEdit?: (record: T) => boolean;
+  canDelete?: (record: T) => boolean;
   deleteConfirm: (record: T) => { title: string; description: React.ReactNode };
   recordName: (record: T) => string;
   filters?: { key: string; label: string; options: { value: string; label: string }[] }[];
@@ -116,35 +119,45 @@ export function EntityListPage<T extends { id: string }>({
     () => ({
       id: "actions",
       header: "",
-      cell: ({ row }) => (
-        <div className="flex justify-end" onClick={(e) => e.stopPropagation()}>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="Actions">
-                <span className="sr-only">Actions</span>
-                <span className="flex size-4 items-center justify-center rounded-full text-muted-foreground">
-                  •••
-                </span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <PermissionGate permission={config.permissions.update}>
-                <DropdownMenuItem onSelect={() => setEditing(row.original)}>
-                  <Pencil className="size-4" /> Edit
-                </DropdownMenuItem>
-              </PermissionGate>
-              <PermissionGate permission={config.permissions.delete}>
-                <DropdownMenuItem
-                  variant="destructive"
-                  onSelect={() => setDeleting(row.original)}
-                >
-                  <Trash2 className="size-4" /> Delete
-                </DropdownMenuItem>
-              </PermissionGate>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      ),
+      cell: ({ row }) => {
+        const record = row.original;
+        const allowEdit = config.canEdit ? config.canEdit(record) : true;
+        const allowDelete = config.canDelete ? config.canDelete(record) : true;
+        if (!allowEdit && !allowDelete) return null;
+        return (
+          <div className="flex justify-end" onClick={(e) => e.stopPropagation()}>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon-sm" aria-label="Actions">
+                  <span className="sr-only">Actions</span>
+                  <span className="flex size-4 items-center justify-center rounded-full text-muted-foreground">
+                    •••
+                  </span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {allowEdit ? (
+                  <PermissionGate permission={config.permissions.update}>
+                    <DropdownMenuItem onSelect={() => setEditing(record)}>
+                      <Pencil className="size-4" /> Edit
+                    </DropdownMenuItem>
+                  </PermissionGate>
+                ) : null}
+                {allowDelete ? (
+                  <PermissionGate permission={config.permissions.delete}>
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onSelect={() => setDeleting(record)}
+                    >
+                      <Trash2 className="size-4" /> Delete
+                    </DropdownMenuItem>
+                  </PermissionGate>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        );
+      },
     }),
     [config],
   );

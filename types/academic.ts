@@ -1,9 +1,10 @@
 import type { ID, ISODate, ISODateTime } from "./api";
 
 export const AcademicYearStatus = {
-  Draft: "DRAFT",
+  Planned: "PLANNED",
   Active: "ACTIVE",
-  Closed: "CLOSED",
+  Closing: "CLOSING",
+  Archived: "ARCHIVED",
 } as const;
 export type AcademicYearStatus =
   (typeof AcademicYearStatus)[keyof typeof AcademicYearStatus];
@@ -64,17 +65,39 @@ export interface AcademicYearCreate {
   name: string;
   start_date: ISODate;
   end_date: ISODate;
-  is_current?: boolean;
-  status?: AcademicYearStatus;
 }
 
 export interface AcademicYearUpdate {
   name?: string;
   start_date?: ISODate;
   end_date?: ISODate;
-  is_current?: boolean;
-  status?: AcademicYearStatus;
   version: number;
+}
+
+export interface AcademicYearLifecycleAction {
+  version: number;
+}
+
+export interface ClosureIssue {
+  code: string;
+  description: string;
+  entity_type: string;
+  entity_id?: ID | null;
+  sample_entity_ids: ID[];
+  affected_count: number;
+  recommended_resolution: string;
+}
+
+export type ClosureBlocker = ClosureIssue;
+export type ClosureWarning = ClosureIssue;
+
+export interface ClosureValidation {
+  academic_year_id: ID;
+  status: AcademicYearStatus;
+  can_close: boolean;
+  blockers: ClosureBlocker[];
+  warnings: ClosureWarning[];
+  validated_at: ISODateTime;
 }
 
 export interface AcademicTerm {

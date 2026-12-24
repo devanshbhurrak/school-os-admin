@@ -2,10 +2,27 @@ import { toast } from "sonner";
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 import { ErrorCode, type ApiError } from "@/types";
 
+const ACADEMIC_YEAR_ERROR_MESSAGES: Record<string, string> = {
+  ACADEMIC_YEAR_INVALID_DATES: "The start date must be before the end date.",
+  ACADEMIC_YEAR_DATE_OVERLAP: "These dates overlap another academic year for this school.",
+  ACADEMIC_YEAR_ALREADY_ACTIVE: "Another academic year is already active for this school.",
+  INVALID_ACADEMIC_YEAR_TRANSITION: "This action is not allowed from the current academic-year status.",
+  ACADEMIC_YEAR_CLOSURE_BLOCKED: "Closure is blocked by unresolved issues. Review the blockers and try again.",
+  ACADEMIC_YEAR_ARCHIVED: "Archived academic years are read-only.",
+  ACADEMIC_YEAR_CLOSING: "This academic year is closing and does not accept new records or structural changes.",
+  ACADEMIC_YEAR_NOT_DELETABLE: "Only planned academic years can be deleted.",
+  ACADEMIC_YEAR_CODE_TAKEN: "An academic year with this code already exists.",
+  COHORT_YEAR_MISMATCH: "This section belongs to a different academic year.",
+};
+
 /** Human-readable message for a given API error, keyed by error.code. */
 export function errorMessage(error: unknown, fallback?: string): string {
   const apiError = error as ApiError | undefined;
   const code = apiError?.code;
+
+  if (code && code in ACADEMIC_YEAR_ERROR_MESSAGES) {
+    return ACADEMIC_YEAR_ERROR_MESSAGES[code];
+  }
 
   switch (code) {
     case ErrorCode.Unauthorized:

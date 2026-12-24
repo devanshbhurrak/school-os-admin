@@ -216,8 +216,8 @@ export function OrgMembershipsTab({ orgId }: OrgMembershipsTabProps) {
     enabled: !!orgId,
   });
   const rolesData = useQuery({
-    queryKey: platformKeys.roles({ limit: 100 }),
-    queryFn: () => listRoles({ limit: 100 }),
+    queryKey: [...platformKeys.roles({ limit: 100 }), "org", orgId],
+    queryFn: () => listRoles({ limit: 100, organization_id: orgId }),
   });
 
   const filtered = useMemo(() => {

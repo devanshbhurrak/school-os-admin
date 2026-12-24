@@ -1,12 +1,23 @@
 "use client";
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { platformApiClient } from "@/services/platform-api-client";
-import type { AcademicYear, AcademicClass, Subject, Cohort, AcademicTerm } from "@/types";
+import type {
+  AcademicYear,
+  AcademicClass,
+  Subject,
+  Cohort,
+  AcademicTerm,
+  ClosureValidation,
+} from "@/types";
 import type { CursorPage } from "@/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { formatDateTime } from "@/lib/format";
 
 function useSchoolScopedQuery<T>(schoolId: string, path: string, key: string, params: Record<string, unknown> = {}) {
   return useQuery({
@@ -23,7 +34,20 @@ function useSchoolScopedQuery<T>(schoolId: string, path: string, key: string, pa
 }
 
 export function SchoolAcademicsTab({ schoolId }: { schoolId: string }) {
+  const [validationYearId, setValidationYearId] = useState<string | null>(null);
   const yearsQuery = useSchoolScopedQuery<AcademicYear>(schoolId, "/academic-years", "years", { limit: 50 });
+  const validationQuery = useQuery({
+    queryKey: ["platform", "schools", schoolId, "closure-validation", validationYearId],
+    queryFn: async () => {
+      const { data } = await platformApiClient.get<ClosureValidation>(
+        `/academic-years/${validationYearId}/closure-validation`,
+        { headers: { "X-School-ID": schoolId } },
+      );
+      return data;
+    },
+    enabled: !!schoolId && !!validationYearId,
+    retry: false,
+  });
   const termsQuery = useSchoolScopedQuery<AcademicTerm>(schoolId, "/academic-terms", "terms", { limit: 100 });
   const classesQuery = useSchoolScopedQuery<AcademicClass>(schoolId, "/academic-classes", "classes", { limit: 100 });
   const subjectsQuery = useSchoolScopedQuery<Subject>(schoolId, "/subjects", "subjects", { limit: 100 });
@@ -56,6 +80,7 @@ export function SchoolAcademicsTab({ schoolId }: { schoolId: string }) {
                     <th className="py-2 text-left font-medium">Status</th>
                     <th className="py-2 text-left font-medium">Current</th>
                     <th className="py-2 text-left font-medium">Terms</th>
+                    <th className="py-2 text-left font-medium">Closure</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -65,9 +90,18 @@ export function SchoolAcademicsTab({ schoolId }: { schoolId: string }) {
                       <tr key={y.id} className="border-b last:border-0">
                         <td className="py-2 font-mono text-xs">{y.code}</td>
                         <td className="py-2">{y.name}</td>
-                        <td className="py-2"><Badge variant="outline">{y.status}</Badge></td>
-                        <td className="py-2">{y.is_current ? "✓" : "—"}</td>
+                        <td className="py-2"><StatusBadge status={y.status} /></td>
+                        <td className="py-2">{y.status === "ACTIVE" ? "✓" : "—"}</td>
                         <td className="py-2 text-xs text-muted-foreground">{termsQuery.isLoading ? "…" : termsForYear}{termsQuery.data?.has_more ? "+" : ""}</td>
+                        <td className="py-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setValidationYearId(y.id)}
+                          >
+                            Preview
+                          </Button>
+                        </td>
                       </tr>
                     );
                   })}
@@ -76,6 +110,71 @@ export function SchoolAcademicsTab({ schoolId }: { schoolId: string }) {
               {yearsQuery.data?.has_more && <p className="text-xs text-amber-600 mt-2">More years exist (truncated at 50).</p>}
             </div>
           )}
+          {validationYearId ? (
+            <div className="mt-4 rounded-md border p-3 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-medium">
+                  Closure validation — {yearsQuery.data?.items.find((y) => y.id === validationYearId)?.name ?? validationYearId}
+                </h3>
+                <Button size="sm" variant="ghost" onClick={() => setValidationYearId(null)}>
+                  Close
+                </Button>
+              </div>
+              {validationQuery.isLoading ? (
+                <Skeleton className="mt-2 h-16" />
+              ) : validationQuery.isError ? (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Closure validation could not be loaded.
+                </p>
+              ) : validationQuery.data ? (
+                <div className="mt-2 space-y-2">
+                  <p className="text-xs text-muted-foreground">
+                    Status: {validationQuery.data.status} · can close:{" "}
+                    {validationQuery.data.can_close ? "Yes" : "No"} · Last validated{" "}
+                    {formatDateTime(validationQuery.data.validated_at)}
+                  </p>
+                  <div>
+                    <p className="text-xs font-medium">
+                      Blocking issues ({validationQuery.data.blockers.length})
+                    </p>
+                    {validationQuery.data.blockers.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">None</p>
+                    ) : (
+                      <ul className="mt-1 space-y-1">
+                        {validationQuery.data.blockers.map((issue, index) => (
+                          <li key={`${issue.code}-${index}`} className="rounded border border-red-200 p-2 text-xs dark:border-red-500/30">
+                            <p className="font-medium">{issue.description}</p>
+                            <p className="text-muted-foreground">
+                              {issue.code} · affected {issue.affected_count} · {issue.recommended_resolution}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium">
+                      Non-blocking warnings ({validationQuery.data.warnings.length})
+                    </p>
+                    {validationQuery.data.warnings.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">None</p>
+                    ) : (
+                      <ul className="mt-1 space-y-1">
+                        {validationQuery.data.warnings.map((issue, index) => (
+                          <li key={`${issue.code}-${index}`} className="rounded border border-amber-200 p-2 text-xs dark:border-amber-500/30">
+                            <p className="font-medium">{issue.description}</p>
+                            <p className="text-muted-foreground">
+                              {issue.code} · affected {issue.affected_count} · {issue.recommended_resolution}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </CardContent>
       </Card>
 

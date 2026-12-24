@@ -145,6 +145,7 @@ export interface UserCreate {
   phone?: string | null;
   password?: string | null;
   school_id?: ID | null;
+  organization_id?: ID | null;
 }
 
 export interface UserUpdate {
@@ -207,6 +208,7 @@ export interface Membership {
 export interface MembershipCreate {
   user_id: ID;
   school_id?: ID | null;
+  organization_id?: ID | null;
   start_date?: ISODate | null;
   end_date?: ISODate | null;
   is_default?: boolean;

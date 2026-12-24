@@ -5,8 +5,6 @@ export const yearFormSchema = z.object({
   code: z.string().min(1, "Code is required.").max(64),
   start_date: z.string().min(1, "Start date is required."),
   end_date: z.string().min(1, "End date is required."),
-  is_current: z.boolean().optional(),
-  status: z.string().optional(),
 });
 
 export const termFormSchema = z.object({

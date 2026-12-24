@@ -383,6 +383,8 @@ function Step4({
           last_name: step3.last_name,
           primary_email: step3.email,
           primary_phone: step3.phone || null,
+        }, {
+          headers: { "X-Organization-ID": org.id },
         });
         void person.id;
         completed.push("Person record created");
@@ -397,6 +399,7 @@ function Step4({
         phone: step3.phone || null,
         password: step3.password,
         school_id: schoolId ?? null,
+        organization_id: org.id,
       });
       completed.push("Admin user created");
 
@@ -404,11 +407,12 @@ function Step4({
       const membership = await createMembership({
         user_id: user.id,
         school_id: null,
+        organization_id: org.id,
       });
       completed.push("Org-wide membership created");
 
       // 5. Grant Org Admin role
-      const roles = await listRoles({ limit: 100 });
+      const roles = await listRoles({ limit: 100, organization_id: org.id });
       const orgAdminRole = roles.items.find(
         (r) => r.code === "ORG_ADMIN" || r.name.toLowerCase().includes("org admin"),
       );
@@ -422,6 +426,7 @@ function Step4({
         const schoolMembership = await createMembership({
           user_id: user.id,
           school_id: schoolId,
+          organization_id: org.id,
         });
         completed.push("School membership created");
 

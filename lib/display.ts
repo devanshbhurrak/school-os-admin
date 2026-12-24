@@ -7,6 +7,8 @@ export const STATUS_LABELS: Record<string, string> = {
   DECEASED: "Deceased",
   MERGED: "Merged",
   DRAFT: "Draft",
+  PLANNED: "Planned",
+  CLOSING: "Closing",
   CLOSED: "Closed",
   ARCHIVED: "Archived",
   SETUP: "Setting up",

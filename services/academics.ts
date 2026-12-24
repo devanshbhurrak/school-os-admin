@@ -7,10 +7,12 @@ import type {
   AcademicTermCreate,
   AcademicTermUpdate,
   AcademicYear,
+  AcademicYearLifecycleAction,
   AcademicYearCreate,
   AcademicYearUpdate,
   ClassSubject,
   ClassSubjectCreate,
+  ClosureValidation,
   Cohort,
   CohortCreate,
   CohortUpdate,
@@ -58,6 +60,48 @@ export async function deleteAcademicYear(
   version: number,
 ): Promise<void> {
   await apiClient.delete(`/academic-years/${yearId}`, { data: { version } });
+}
+
+export async function validateAcademicYearClosure(
+  yearId: string,
+): Promise<ClosureValidation> {
+  const { data } = await apiClient.get<ClosureValidation>(
+    `/academic-years/${yearId}/closure-validation`,
+  );
+  return data;
+}
+
+export async function activateAcademicYear(
+  yearId: string,
+  input: AcademicYearLifecycleAction,
+): Promise<AcademicYear> {
+  const { data } = await apiClient.post<AcademicYear>(
+    `/academic-years/${yearId}/activate`,
+    input,
+  );
+  return data;
+}
+
+export async function closeAcademicYear(
+  yearId: string,
+  input: AcademicYearLifecycleAction,
+): Promise<AcademicYear> {
+  const { data } = await apiClient.post<AcademicYear>(
+    `/academic-years/${yearId}/close`,
+    input,
+  );
+  return data;
+}
+
+export async function archiveAcademicYear(
+  yearId: string,
+  input: AcademicYearLifecycleAction,
+): Promise<AcademicYear> {
+  const { data } = await apiClient.post<AcademicYear>(
+    `/academic-years/${yearId}/archive`,
+    input,
+  );
+  return data;
 }
 
 export interface TermListParams extends CursorParams {

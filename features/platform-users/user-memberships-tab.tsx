@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCursorPagination } from "@/hooks/use-cursor-pagination";
-import { createMembership, deleteMembership, listMemberships, listRoles, grantRoleToMembership, revokeRoleFromMembership } from "@/services/iam";
+import { createMembership, deleteMembership, listMemberships, listOrganizations, listRoles, grantRoleToMembership, revokeRoleFromMembership } from "@/services/iam";
 import { platformKeys } from "@/lib/query-keys";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
@@ -30,14 +30,24 @@ interface UserMembershipsTabProps {
 
 function NewMembershipDialog({ userId, open, onOpenChange }: { userId: string; open: boolean; onOpenChange: (o: boolean) => void }) {
   const qc = useQueryClient();
+  const [organizationId, setOrganizationId] = useState("");
   const [schoolId, setSchoolId] = useState("");
+  const orgsQuery = useQuery({
+    queryKey: platformKeys.organizations({ limit: 100 }),
+    queryFn: () => listOrganizations({ limit: 100 }),
+  });
   const mut = useMutation({
-    mutationFn: () => createMembership({ user_id: userId, school_id: schoolId.trim() || null }),
+    mutationFn: () => createMembership({
+      user_id: userId,
+      organization_id: organizationId,
+      school_id: schoolId.trim() || null,
+    }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: platformKeys.userMemberships(userId) });
       void qc.invalidateQueries({ queryKey: platformKeys.user(userId) });
       toast.success("Membership created");
       onOpenChange(false);
+      setOrganizationId("");
       setSchoolId("");
     },
     onError: (e: unknown) => showMutationError(e),
@@ -48,23 +58,36 @@ function NewMembershipDialog({ userId, open, onOpenChange }: { userId: string; o
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Add Membership</DialogTitle>
-          <DialogDescription>Create a membership for this user. Leave School ID empty for org-wide.</DialogDescription>
+          <DialogDescription>Create a membership for this user in the selected organization. Leave School ID empty for org-wide.</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="organization-id">Organization</Label>
+            <Select value={organizationId} onValueChange={setOrganizationId}>
+              <SelectTrigger id="organization-id">
+                <SelectValue placeholder="Select organization" />
+              </SelectTrigger>
+              <SelectContent>
+                {(orgsQuery.data?.items ?? []).map((org) => (
+                  <SelectItem key={org.id} value={org.id}>{org.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor="school-id">School ID (optional)</Label>
             <Input id="school-id" value={schoolId} onChange={(e) => setSchoolId(e.target.value)} placeholder="Leave blank for org-wide" />
             {!schoolId.trim() && (
               <Alert className="mt-2">
                 <AlertDescription className="text-xs">
-                  Leaving School ID empty grants <strong>organization-wide access</strong> across all schools in the org.
+                  Leaving School ID empty grants <strong>organization-wide access</strong> across all schools in the selected org.
                 </AlertDescription>
               </Alert>
             )}
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button onClick={() => mut.mutate()} disabled={mut.isPending}>{mut.isPending ? "Creating…" : "Create"}</Button>
+            <Button onClick={() => mut.mutate()} disabled={!organizationId || mut.isPending}>{mut.isPending ? "Creating…" : "Create"}</Button>
           </div>
         </div>
       </DialogContent>
@@ -110,7 +133,10 @@ function ManageRolesDialog({
   if (!membership) return null;
 
   const assignedCodes = membership.role_codes;
-  const availableRoles = roles.filter((r) => !assignedCodes.includes(r.code));
+  const scopedRoles = roles.filter(
+    (r) => r.organization_id === null || r.organization_id === membership.organization_id,
+  );
+  const availableRoles = scopedRoles.filter((r) => !assignedCodes.includes(r.code));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -127,7 +153,7 @@ function ManageRolesDialog({
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {assignedCodes.map((code) => {
-                  const role = roles.find((r) => r.code === code);
+                  const role = scopedRoles.find((r) => r.code === code);
                   return (
                     <span key={code} className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 font-mono text-xs">
                       {code}

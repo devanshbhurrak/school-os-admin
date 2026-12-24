@@ -65,6 +65,9 @@ export const PERMISSIONS = {
     create: "academic.academic_year.create",
     update: "academic.academic_year.update",
     delete: "academic.academic_year.delete",
+    activate: "academic.academic_year.activate",
+    close: "academic.academic_year.close",
+    archive: "academic.academic_year.archive",
   },
   academicTerm: {
     list: "academic.academic_term.list",
@@ -167,6 +170,9 @@ export const PERMISSION_CATALOGUE: {
           { code: PERMISSIONS.academicYear.create, label: "Add" },
           { code: PERMISSIONS.academicYear.update, label: "Edit" },
           { code: PERMISSIONS.academicYear.delete, label: "Delete" },
+          { code: PERMISSIONS.academicYear.activate, label: "Activate" },
+          { code: PERMISSIONS.academicYear.close, label: "Start closing" },
+          { code: PERMISSIONS.academicYear.archive, label: "Archive" },
         ],
       },
       {

@@ -13,7 +13,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-/** Academic year selector — auto-selects the `is_current` year. */
+/** Academic year selector — auto-selects the ACTIVE year. */
 export function YearSelector({ className }: { className?: string }) {
   const { years, activeYear, setActiveYearId, isLoadingYears } =
     useSchoolContextValue();
@@ -58,7 +58,7 @@ export function YearSelector({ className }: { className?: string }) {
           >
             <CalendarRange className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             <span className="min-w-0 flex-1 truncate">{year.name}</span>
-            {year.is_current ? (
+            {year.status === "ACTIVE" ? (
               <span className="text-xs font-medium text-primary">Current</span>
             ) : null}
             {activeYear?.id === year.id ? (

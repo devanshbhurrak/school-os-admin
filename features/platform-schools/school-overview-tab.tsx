@@ -95,7 +95,7 @@ export function SchoolOverviewTab({ schoolId }: SchoolOverviewTabProps) {
     enabled: !!schoolId,
   });
 
-  const currentYear = yearsQuery.data?.items.find((y) => y.is_current);
+  const currentYear = yearsQuery.data?.items.find((y) => y.status === "ACTIVE");
 
   if (isLoading) {
     return (

@@ -53,8 +53,12 @@ function PermissionMatrix({ role }: { role: Role }) {
 function MembershipsUsingRole({ role }: { role: Role }) {
   const { items, hasMore, isInitialLoading, isFetchingMore, isError, fetchMore } =
     useCursorPagination<Membership>({
-      queryKey: [...platformKeys.roles({}), role.id, "memberships"] as const,
-      queryFn: (params) => listMemberships(params),
+      queryKey: [...platformKeys.roles({}), role.id, "memberships", role.organization_id] as const,
+      queryFn: (params) =>
+        listMemberships({
+          ...params,
+          organization_id: role.organization_id ?? undefined,
+        }),
       limit: 50,
     });
 
