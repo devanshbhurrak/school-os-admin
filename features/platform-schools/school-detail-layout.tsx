@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { label: "Overview", slug: "overview" },
   { label: "Academics", slug: "academics" },
+  { label: "Calendar", slug: "calendar" },
   { label: "People", slug: "people" },
   { label: "Users & Roles", slug: "users" },
   { label: "Data Quality", slug: "data-quality" },

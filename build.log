@@ -1,0 +1,70 @@
+
+> school-os-admin@0.1.0 build
+> next build
+
+▲ Next.js 16.3.4 (Turbopack)
+- Environments: .env
+✓ Running next.config.ts took 1054ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 23.3s
+  Running TypeScript ...
+  Finished TypeScript in 29.6s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/24) ...
+  Generating static pages using 7 workers (6/24) 
+  Generating static pages using 7 workers (12/24) 
+  Generating static pages using 7 workers (18/24) 
+✓ Generating static pages using 7 workers (24/24) in 1741ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /change-password
+├ ○ /force-change-password
+├ ƒ /login
+├ ○ /password-reset
+├ ƒ /password-reset/confirm
+├ ○ /platform
+├ ○ /platform/audit
+├ ○ /platform/billing
+├ ○ /platform/dashboard
+├ ○ /platform/organizations
+├ ƒ /platform/organizations/[orgId]
+├ ƒ /platform/organizations/[orgId]/audit
+├ ƒ /platform/organizations/[orgId]/memberships
+├ ƒ /platform/organizations/[orgId]/overview
+├ ƒ /platform/organizations/[orgId]/schools
+├ ƒ /platform/organizations/[orgId]/settings
+├ ƒ /platform/organizations/[orgId]/users
+├ ○ /platform/organizations/new
+├ ○ /platform/roles
+├ ƒ /platform/roles/[roleId]
+├ ○ /platform/schools
+├ ƒ /platform/schools/[schoolId]
+├ ƒ /platform/schools/[schoolId]/academics
+├ ƒ /platform/schools/[schoolId]/audit
+├ ƒ /platform/schools/[schoolId]/calendar
+├ ƒ /platform/schools/[schoolId]/data-quality
+├ ƒ /platform/schools/[schoolId]/overview
+├ ƒ /platform/schools/[schoolId]/people
+├ ƒ /platform/schools/[schoolId]/settings
+├ ƒ /platform/schools/[schoolId]/users
+├ ○ /platform/settings
+├ ○ /platform/settings/email-templates
+├ ○ /platform/settings/profile
+├ ○ /platform/settings/roles
+├ ○ /platform/settings/security
+├ ○ /platform/system
+├ ○ /platform/users
+├ ƒ /platform/users/[userId]
+├ ƒ /platform/users/[userId]/audit
+├ ƒ /platform/users/[userId]/memberships
+└ ƒ /platform/users/[userId]/profile
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+EXIT=0

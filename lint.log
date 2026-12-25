@@ -1,0 +1,161 @@
+
+> school-os-admin@0.1.0 lint
+> eslint
+
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\components\layout\command-palette.tsx
+  101:6  warning  React Hook useEffect has a missing dependency: 'open'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\academics\record-dialog.tsx
+  204:31  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\academics\record-dialog.tsx:204:31
+  202 |               {fields.map((field) => {
+  203 |                 const error = errors[field.name] as { message?: string } | undefined;
+> 204 |                 const value = watch(field.name);
+      |                               ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  205 |
+  206 |                 return (
+  207 |                   <div  react-hooks/incompatible-library
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\academics\subject-assignments.tsx
+  127:22  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\academics\subject-assignments.tsx:127:22
+  125 |             <Label htmlFor="as-class">Class *</Label>
+  126 |             <Select
+> 127 |               value={watch("academic_class_id")}
+      |                      ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  128 |               onValueChange={(value) => setValue("academic_class_id", value)}
+  129 |             >
+  130 |               <SelectTrigger id="as-class" className="w-full">  react-hooks/incompatible-library
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\people\address-dialog.tsx
+  84:21  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\people\address-dialog.tsx:84:21
+  82 |   });
+  83 |
+> 84 |   const isPrimary = watch("is_primary");
+     |                     ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  85 |
+  86 |   useEffect(() => {
+  87 |     if (!open) return;  react-hooks/incompatible-library
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\people\contact-dialog.tsx
+  78:21  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\people\contact-dialog.tsx:78:21
+  76 |   });
+  77 |
+> 78 |   const isPrimary = watch("is_primary");
+     |                     ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  79 |   const isEmergency = watch("is_emergency");
+  80 |
+  81 |   useEffect(() => {  react-hooks/incompatible-library
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\platform-organizations\create-org-wizard.tsx
+  125:10  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\platform-organizations\create-org-wizard.tsx:125:10
+  123 |
+  124 |   function handleNameBlur() {
+> 125 |     if (!watch("code")) {
+      |          ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  126 |       setValue("code", slugify(name ?? "").toUpperCase().replace(/-/g, "_"));
+  127 |     }
+  128 |   }                 react-hooks/incompatible-library
+  196:10  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\platform-organizations\create-org-wizard.tsx:196:10
+  194 |
+  195 |   function handleNameBlur() {
+> 196 |     if (!watch("code")) {
+      |          ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  197 |       setValue("code", slugify(name ?? "").toUpperCase().replace(/-/g, "_"));
+  198 |     }
+  199 |   }                 react-hooks/incompatible-library
+  252:40  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\platform-organizations\create-org-wizard.tsx:252:40
+  250 |
+  251 |   function copyPassword() {
+> 252 |     void navigator.clipboard.writeText(watch("password"));
+      |                                        ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  253 |     toast.success("Password copied");
+  254 |   }
+  255 |  react-hooks/incompatible-library
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\settings\membership-dialogs.tsx
+  140:28  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\settings\membership-dialogs.tsx:140:28
+  138 |   });
+  139 |
+> 140 |   const selectedSchoolId = watch("school_id") ?? "";
+      |                            ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  141 |
+  142 |   return (
+  143 |     <Dialog open={open} onOpenChange={onOpenChange}>  react-hooks/incompatible-library
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\settings\role-dialog.tsx
+  158:27  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\settings\role-dialog.tsx:158:27
+  156 |   }
+  157 |
+> 158 |   const permissionCodes = watch("permission_codes");
+      |                           ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  159 |
+  160 |   function togglePermission(code: string) {
+  161 |     setValue(  react-hooks/incompatible-library
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\settings\school-page.tsx
+  201:26  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\settings\school-page.tsx:201:26
+  199 |                 <Label htmlFor="status">Status *</Label>
+  200 |                 <Select
+> 201 |                   value={watch("status")}
+      |                          ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  202 |                   onValueChange={(value) => setValue("status", value)}
+  203 |                 >
+  204 |                   <SelectTrigger id="status" className="w-full">  react-hooks/incompatible-library
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\settings\user-dialog.tsx
+  164:18  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+C:\Users\devan\OneDrive\Desktop\Files\Web Development\Full-Stack Projects\school-management-system\school-os-admin\features\settings\user-dialog.tsx:164:18
+  162 |   }
+  163 |
+> 164 |   const status = watch("status");
+      |                  ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  165 |   const isPlatformUser = watch("school_id") === "";
+  166 |
+  167 |   return (  react-hooks/incompatible-library
+
+✖ 12 problems (0 errors, 12 warnings)
+
+EXIT=0
