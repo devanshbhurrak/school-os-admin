@@ -140,4 +140,9 @@ export const platformKeys = {
     ["platform", "outbox", "events", params] as const,
   featureFlags: (params: CursorParams = {}) =>
     ["platform", "feature-flags", params] as const,
+  communicationOverview: () => ["platform", "communication", "overview"] as const,
+  schoolCommunication: (schoolId: string) =>
+    ["platform", "schools", schoolId, "communication"] as const,
+  schoolHr: (schoolId: string) => ["platform", "schools", schoolId, "hr"] as const,
+  schoolOperations: (schoolId: string) => ["platform", "schools", schoolId, "operations"] as const,
 };

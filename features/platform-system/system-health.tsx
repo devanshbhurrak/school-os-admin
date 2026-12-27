@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/lib/constants";
 import { platformKeys, STALE_TIME } from "@/lib/query-keys";
 import {
+  getCommunicationOverview,
   getOutboxSummary,
   listFeatureFlags,
   listOutboxEvents,
@@ -227,15 +228,80 @@ export function SystemHealth() {
 
       <FeatureFlagsCard />
 
-      <Card className="opacity-60">
-        <CardHeader>
-          <CardTitle className="text-base">Email / SMS Delivery <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs font-normal">Phase 4</span></CardTitle>
-          <CardDescription>External channels plug into the outbox dispatcher next phase</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">In-app delivery is live via Background Jobs above. Email and WhatsApp providers will appear here in Phase 4.</p>
-        </CardContent>
-      </Card>
+      <CommunicationDeliveryCard />
     </div>
+  );
+}
+
+function CommunicationDeliveryCard() {
+  const query = useQuery({
+    queryKey: platformKeys.communicationOverview(),
+    queryFn: getCommunicationOverview,
+    staleTime: STALE_TIME.frequent,
+    refetchInterval: 15_000,
+  });
+  const data = query.data;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Communication Delivery</CardTitle>
+        <CardDescription>
+          Read-only provider status and delivery queue health — polled every 15s.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {query.isLoading ? (
+          <Skeleton className="h-24 w-full" />
+        ) : query.isError ? (
+          <p className="text-sm text-muted-foreground">Communication overview unavailable right now.</p>
+        ) : data ? (
+          <>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant={data.providers.email_configured ? "default" : "outline"}>
+                Email provider: {data.providers.email_configured ? "Configured" : "Not configured"}
+              </Badge>
+              <Badge variant={data.providers.sms_configured ? "default" : "outline"}>
+                SMS provider: {data.providers.sms_configured ? "Configured" : "Not configured"}
+              </Badge>
+              <Badge variant="secondary">Notifications: {data.notifications_total}</Badge>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+              {[
+                ["Pending", data.deliveries.pending],
+                ["Processing", data.deliveries.processing],
+                ["Sent", data.deliveries.sent],
+                ["Retrying", data.deliveries.retrying],
+                ["Failed", data.deliveries.failed],
+                ["Skipped", data.deliveries.skipped],
+                ["Dead-lettered", data.deliveries.dead_lettered],
+              ].map(([label, value]) => (
+                <div key={String(label)} className="rounded-md border px-3 py-2">
+                  <p className="text-xl font-semibold">{value}</p>
+                  <p className="text-xs text-muted-foreground">{label}</p>
+                </div>
+              ))}
+            </div>
+            {Object.keys(data.deliveries.by_channel).length > 0 && (
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">By channel</p>
+                <ul className="space-y-1 text-sm">
+                  {Object.entries(data.deliveries.by_channel).map(([channel, counts]) => (
+                    <li key={channel} className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-medium">{channel}</span>
+                      {Object.entries(counts).map(([status, count]) => (
+                        <Badge key={status} variant="outline">
+                          {status}: {count}
+                        </Badge>
+                      ))}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }
