@@ -183,3 +183,36 @@ export async function getSchoolOperationsSummary(schoolId: string): Promise<Scho
   );
   return data;
 }
+
+export interface PlatformIntelligenceOverview {
+  generated_at: string;
+  outbox: Record<string, number>;
+  background_jobs: Record<string, number>;
+  reporting: Record<string, number>;
+  automation: {
+    executed_last_7_days: number;
+    failed_last_7_days: number;
+  };
+  ai: {
+    provider_configured: boolean;
+    provider_name: string;
+    model: string | null;
+    fallback_behavior: string;
+    requests_last_7_days: number;
+    by_action_last_7_days: Record<string, number>;
+  };
+  configuration: {
+    email_provider_configured: boolean;
+    sms_provider_configured: boolean;
+    redis_configured: boolean;
+    ai_provider_configured: boolean;
+    ai_daily_request_limit_per_school: number;
+  };
+}
+
+export async function getPlatformIntelligenceOverview(): Promise<PlatformIntelligenceOverview> {
+  const { data } = await platformApiClient.get<PlatformIntelligenceOverview>(
+    "/platform/intelligence/overview",
+  );
+  return data;
+}

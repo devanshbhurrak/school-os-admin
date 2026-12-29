@@ -145,4 +145,5 @@ export const platformKeys = {
     ["platform", "schools", schoolId, "communication"] as const,
   schoolHr: (schoolId: string) => ["platform", "schools", schoolId, "hr"] as const,
   schoolOperations: (schoolId: string) => ["platform", "schools", schoolId, "operations"] as const,
+  intelligenceOverview: () => ["platform", "intelligence", "overview"] as const,
 };

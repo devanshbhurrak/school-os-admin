@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "^1",
-    "wrangler": "^3",
+    "wrangler": "^4.160.1",
     "@tailwindcss/postcss": "^4",
     "@tanstack/react-table": "^9.1.2",
     "@testing-library/dom": "^10.4.2",

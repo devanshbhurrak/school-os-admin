@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  BrainCircuit,
   Building2,
   CreditCard,
   GraduationCap,
@@ -52,6 +53,11 @@ export const PLATFORM_NAV_GROUPS: NavGroup[] = [
         href: "/platform/system",
         label: "System",
         icon: Activity,
+      },
+      {
+        href: "/platform/intelligence",
+        label: "Intelligence",
+        icon: BrainCircuit,
       },
     ],
   },
